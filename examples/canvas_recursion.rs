@@ -29,13 +29,14 @@ fn draw_shapes(time: Res<Time>, mut painter: ShapePainter, canvas: Single<(Entit
     painter.image(canvas.image.clone(), Vec2::splat(12.));
 
     painter.set_canvas(canvas_e);
+    painter.rotate_z(time.elapsed_secs().sin());
+    painter.image(canvas.image.clone(), Vec2::splat(980.0));
+
+    painter.set_rotation(Quat::IDENTITY);
     painter.hollow = true;
     painter.thickness = 16.0;
     painter.set_color(SEA_GREEN + Srgba::WHITE * 0.25);
     painter.rect(Vec2::splat(1024.0));
-
-    painter.rotate_z(time.elapsed_secs().sin());
-    painter.image(canvas.image.clone(), Vec2::splat(980.0));
 
     painter.reset();
 }
