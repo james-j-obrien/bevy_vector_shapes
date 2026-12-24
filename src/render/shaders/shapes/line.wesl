@@ -82,11 +82,12 @@ fn vertex(v: Vertex) -> VertexOutput {
 
     let scale = vec3<f32>(length(matrix[0].xyz), length(matrix[1].xyz), length(matrix[2].xyz));
 
-    // If our thickness in pixels is less than 1, clamp to 1 and reduce the alpha instead
+    // If our scaled thickness in pixels is less than 1, clamp to 1 and reduce the alpha instead
     var out_color = shape.color;
-    if thickness_data.thickness_p * max(scale.x, scale.y) < 1.0 {
-        out_color.a = out_color.a * thickness_data.thickness_p * max(scale.x, scale.y);
-        thickness_data.thickness_p = 1.;
+    var scaled_thickness_p = thickness_data.thickness_p * scale.x;
+    if scaled_thickness_p < 1.0 {
+        out_color.a = out_color.a * scaled_thickness_p;
+        thickness_data.thickness_p = 1. / scale.x;
     }
 
     // Calculate thickness and radius in world units
