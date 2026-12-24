@@ -136,7 +136,11 @@ pub fn queue_shapes_2d<T: ShapeData>(
     let default_layers = RenderLayers::default();
     let mut visible_views = Vec::with_capacity(views.iter().count());
 
-    for (material, (_, entities)) in materials.iter() {
+    // Queue materials in the order they were first used, iterating the map directly has no defined order
+    let mut materials: Vec<_> = materials.iter().collect();
+    materials.sort_unstable_by_key(|(_, (index, _))| index.0);
+
+    for (material, (_, entities)) in materials {
         let mut key = ShapePipelineKey::from_material(material);
         if !material.disable_laa {
             key |= ShapePipelineKey::LOCAL_AA;
