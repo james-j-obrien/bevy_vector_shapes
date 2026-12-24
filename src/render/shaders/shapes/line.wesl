@@ -130,7 +130,7 @@ fn vertex(v: Vertex) -> VertexOutput {
 
     out.color = out_color;
     @if(TEXTURED)
-    out.texture_uv = core::get_texture_uv(vertex.xy);
+    out.texture_uv = core::get_texture_uv(vertex.xy * uv_ratio);
     return out;
 }
 
@@ -181,7 +181,7 @@ fn fragment(f: FragmentInput) -> @location(0) vec4<f32> {
 
     var color = core::color_output(vec4<f32>(f.color.rgb, in_shape));
     @if(TEXTURED)
-    color = color * textureSample(image, image_sampler, f.texture_uv);
+    color = color * textureSample(image, image_sampler, saturate(f.texture_uv));
 
     return color;
 }
