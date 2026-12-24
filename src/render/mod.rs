@@ -3,6 +3,7 @@ use std::hash::Hasher;
 use std::marker::PhantomData;
 
 use bevy::camera::visibility::RenderLayers;
+use bevy::ecs::entity::hash_map::EntityHashMap;
 use bevy::ecs::entity::{EntityGeneration, EntityIndex};
 use bevy::ecs::system::StaticSystemParam;
 use bevy::math::FloatOrd;
@@ -188,6 +189,24 @@ impl ShapePipelineMaterial {
             canvas: material.canvas,
             pipeline: material.pipeline,
             texture: material.texture,
+        }
+    }
+
+    /// Maps the canvas from its main world entity to the corresponding render world entity.
+    ///
+    /// Lookups are cached in `canvases`.
+    fn map_canvas(
+        &mut self,
+        render_entities: &Query<&RenderEntity>,
+        canvases: &mut EntityHashMap<Entity>,
+    ) {
+        if let Some(canvas) = &mut self.canvas {
+            *canvas = *canvases.entry(*canvas).or_insert_with(|| {
+                render_entities
+                    .get(*canvas)
+                    .map(|e| e.id())
+                    .unwrap_or(Entity::PLACEHOLDER)
+            });
         }
     }
 }
