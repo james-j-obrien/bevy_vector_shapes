@@ -248,7 +248,7 @@ fn get_texture_uv(vertex: vec2<f32>) -> vec2<f32> {
     return (vertex + 1.0) / 2.0;
 }
 
-// Transform our color output to respect the alpha mode set for our shape and combine with our texture if any
+// Transform our color output, including our texture if any, to respect the alpha mode set for our shape
 fn color_output(in: vec4<f32>) -> vec4<f32> {
     @if(BLEND_MULTIPLY)
     var color = vec4<f32>(in.rgb * in.a, in.a);

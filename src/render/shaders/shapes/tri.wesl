@@ -204,9 +204,9 @@ fn fragment(f: FragmentInput) -> @location(0) vec4<f32> {
         discard;
     }
 
-    var color = core::color_output(vec4<f32>(f.color.rgb, in_shape));
+    var color = vec4<f32>(f.color.rgb, in_shape);
     @if(TEXTURED)
     color = color * textureSample(image, image_sampler, f.texture_uv);
 
-    return color;
+    return core::color_output(color);
 }
