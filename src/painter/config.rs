@@ -52,7 +52,7 @@ pub struct ShapeConfig {
 impl ShapeConfig {
     /// Helper method to modify the configs transform taking into account rotation and scale.
     pub fn translate(&mut self, dir: Vec3) {
-        self.transform.translation += self.transform.rotation * dir * self.transform.scale;
+        self.transform.translation = self.transform.transform_point(dir);
     }
 
     /// Helper method to set the configs transform.

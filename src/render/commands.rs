@@ -236,8 +236,10 @@ impl<const I: usize, T: ShapeData, P: PhaseItem> RenderCommand<P>
             return RenderCommandResult::Success;
         };
         if let Some(handle) = &material.texture {
-            let bind_groups = bind_groups.into_inner();
-            let (_, bind_group) = bind_groups.values.get(&handle.id()).unwrap();
+            // Skip shapes whose image has not been prepared yet
+            let Some((_, bind_group)) = bind_groups.into_inner().values.get(&handle.id()) else {
+                return RenderCommandResult::Skip;
+            };
             pass.set_bind_group(I, bind_group, &[]);
         }
         RenderCommandResult::Success
@@ -268,8 +270,10 @@ impl<const I: usize, T: ShapeData, P: PhaseItem> RenderCommand<P>
             return RenderCommandResult::Success;
         };
         if let Some(handle) = &material.texture {
-            let bind_groups = bind_groups.into_inner();
-            let (_, bind_group) = bind_groups.values.get(&handle.id()).unwrap();
+            // Skip shapes whose image has not been prepared yet
+            let Some((_, bind_group)) = bind_groups.into_inner().values.get(&handle.id()) else {
+                return RenderCommandResult::Skip;
+            };
             pass.set_bind_group(I, bind_group, &[]);
         }
         RenderCommandResult::Success

@@ -102,7 +102,7 @@ fn vertex(v: Vertex) -> VertexOutput {
 
     // Transform the origin into world space
     let scale = core::get_scale(matrix);
-    var origin = (matrix * vec4<f32>(scale * center.xy, 0.0, 1.0)).xyz;
+    var origin = (matrix * vec4<f32>(center, 0.0, 1.0)).xyz;
     var basis_vectors = core::get_basis_vectors(matrix, origin, shape.flags);
 
     // Get thickness data at our origin given our up vector
@@ -114,7 +114,8 @@ fn vertex(v: Vertex) -> VertexOutput {
 
     // Convert our padding into world space and match direction of our vertex
     var aa_padding_u = core::AA_PADDING / thickness_data.pixels_per_u;
-    let uv_ratio = (in_radius + aa_padding_u) / in_radius;
+    let world_in_radius = in_radius * min(scale.x, scale.y);
+    let uv_ratio = (world_in_radius + aa_padding_u) / world_in_radius;
 
     // Pad our position and determine the ratio by which to scale uv such that uvs ignore padding
     var padded_pos = local_pos * uv_ratio;
@@ -203,9 +204,9 @@ fn fragment(f: FragmentInput) -> @location(0) vec4<f32> {
         discard;
     }
 
-    var color = core::color_output(vec4<f32>(f.color.rgb, in_shape));
+    var color = vec4<f32>(f.color.rgb, in_shape);
     @if(TEXTURED)
     color = color * textureSample(image, image_sampler, f.texture_uv);
 
-    return color;
+    return core::color_output(color);
 }

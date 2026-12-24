@@ -72,7 +72,8 @@ pub fn extract_shapes_2d<T: ShapeData>(
                 None
             }
         })
-        .for_each(|(entity, material, data)| {
+        .for_each(|(entity, mut material, data)| {
+            material.map_canvas(&render_entities, &mut canvases);
             // Only clone the material when it hasn't been seen before this frame
             let material_index = if let Some((index, entities)) = materials.get_mut(&material) {
                 entities.push(entity);
@@ -100,14 +101,9 @@ pub fn extract_shapes_2d<T: ShapeData>(
     if let Some(iter) = storage.get::<T>(ShapePipelineType::Shape2d) {
         for (index, mut instance) in iter.cloned().enumerate() {
             let entity = tag.fabricate(index as u32);
-            if let Some(canvas) = &mut instance.material.canvas {
-                *canvas = *canvases.entry(*canvas).or_insert_with(|| {
-                    render_entities
-                        .get(*canvas)
-                        .map(|e| e.id())
-                        .unwrap_or(Entity::PLACEHOLDER)
-                });
-            }
+            instance
+                .material
+                .map_canvas(&render_entities, &mut canvases);
             let material_index =
                 if let Some((index, entities)) = materials.get_mut(&instance.material) {
                     entities.push(entity);

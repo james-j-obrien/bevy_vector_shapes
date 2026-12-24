@@ -82,11 +82,12 @@ fn vertex(v: Vertex) -> VertexOutput {
 
     let scale = vec3<f32>(length(matrix[0].xyz), length(matrix[1].xyz), length(matrix[2].xyz));
 
-    // If our thickness in pixels is less than 1, clamp to 1 and reduce the alpha instead
+    // If our scaled thickness in pixels is less than 1, clamp to 1 and reduce the alpha instead
     var out_color = shape.color;
-    if thickness_data.thickness_p * max(scale.x, scale.y) < 1.0 {
-        out_color.a = out_color.a * thickness_data.thickness_p * max(scale.x, scale.y);
-        thickness_data.thickness_p = 1.;
+    var scaled_thickness_p = thickness_data.thickness_p * scale.x;
+    if scaled_thickness_p < 1.0 {
+        out_color.a = out_color.a * scaled_thickness_p;
+        thickness_data.thickness_p = 1. / scale.x;
     }
 
     // Calculate thickness and radius in world units
@@ -129,7 +130,7 @@ fn vertex(v: Vertex) -> VertexOutput {
 
     out.color = out_color;
     @if(TEXTURED)
-    out.texture_uv = core::get_texture_uv(vertex.xy);
+    out.texture_uv = core::get_texture_uv(vertex.xy * uv_ratio);
     return out;
 }
 
@@ -178,9 +179,9 @@ fn fragment(f: FragmentInput) -> @location(0) vec4<f32> {
         discard;
     }
 
-    var color = core::color_output(vec4<f32>(f.color.rgb, in_shape));
+    var color = vec4<f32>(f.color.rgb, in_shape);
     @if(TEXTURED)
-    color = color * textureSample(image, image_sampler, f.texture_uv);
+    color = color * textureSample(image, image_sampler, saturate(f.texture_uv));
 
-    return color;
+    return core::color_output(color);
 }

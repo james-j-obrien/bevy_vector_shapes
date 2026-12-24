@@ -63,12 +63,14 @@ fn calculate_thickness(thickness_data: ThicknessData, uv_scale: f32, flags: u32)
     }
 }
 
+// Calculate the direction to the camera from a given position, this is constant for orthographic projections
 fn p_to_camera_dir(p: vec3<f32>) -> vec3<f32> {
+    var back = normalize(view.world_from_view[2].xyz);
     @if(PIPELINE_2D)
-    return transpose(view.view_from_world)[2].xyz;
+    return back;
 
     @if(PIPELINE_3D)
-    return normalize(view.world_position - p);
+    return select(normalize(view.world_position - p), back, view.clip_from_view[3][3] == 1.0);
 }
 
 // Rotate the given 2d vector on the z axis by the given angle
@@ -246,7 +248,7 @@ fn get_texture_uv(vertex: vec2<f32>) -> vec2<f32> {
     return (vertex + 1.0) / 2.0;
 }
 
-// Transform our color output to respect the alpha mode set for our shape and combine with our texture if any
+// Transform our color output, including our texture if any, to respect the alpha mode set for our shape
 fn color_output(in: vec4<f32>) -> vec4<f32> {
     @if(BLEND_MULTIPLY)
     var color = vec4<f32>(in.rgb * in.a, in.a);
