@@ -134,6 +134,8 @@ impl Canvas {
         new_image.resize(size);
         let handle = assets.add(new_image);
         self.image = handle.clone();
+        // The new image is empty so it needs to be redrawn
+        self.redraw = true;
         handle
     }
 
