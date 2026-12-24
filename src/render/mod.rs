@@ -293,7 +293,10 @@ pub fn extract_render_layers(
 }
 
 fn setup_pipeline(app: &mut App) {
-    app.sub_app_mut(RenderApp)
+    let Some(render_app) = app.get_sub_app_mut(RenderApp) else {
+        return;
+    };
+    render_app
         .init_resource::<ShapePipelines>()
         .init_resource::<ShapeTextureBindGroups>()
         .init_resource::<QuadVertices>()
@@ -308,7 +311,9 @@ fn setup_pipeline(app: &mut App) {
 }
 
 fn setup_type_pipeline<T: ShapeData + 'static>(app: &mut App) {
-    let render_app = app.sub_app_mut(RenderApp);
+    let Some(render_app) = app.get_sub_app_mut(RenderApp) else {
+        return;
+    };
     let tag = {
         let mut allocator = render_app
             .world_mut()
@@ -329,7 +334,10 @@ fn setup_type_pipeline<T: ShapeData + 'static>(app: &mut App) {
 }
 
 fn setup_type_pipeline_3d<T: ShapeData + 'static>(app: &mut App) {
-    app.sub_app_mut(RenderApp)
+    let Some(render_app) = app.get_sub_app_mut(RenderApp) else {
+        return;
+    };
+    render_app
         .add_render_command::<Opaque3d, DrawShape3dCommand<T>>()
         .add_render_command::<Transparent3d, DrawShape3dCommand<T>>()
         .add_render_command::<AlphaMask3d, DrawShape3dCommand<T>>()
