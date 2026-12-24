@@ -102,7 +102,7 @@ fn vertex(v: Vertex) -> VertexOutput {
 
     // Transform the origin into world space
     let scale = core::get_scale(matrix);
-    var origin = (matrix * vec4<f32>(scale * center.xy, 0.0, 1.0)).xyz;
+    var origin = (matrix * vec4<f32>(center, 0.0, 1.0)).xyz;
     var basis_vectors = core::get_basis_vectors(matrix, origin, shape.flags);
 
     // Get thickness data at our origin given our up vector
