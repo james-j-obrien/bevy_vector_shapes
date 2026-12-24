@@ -114,7 +114,8 @@ fn vertex(v: Vertex) -> VertexOutput {
 
     // Convert our padding into world space and match direction of our vertex
     var aa_padding_u = core::AA_PADDING / thickness_data.pixels_per_u;
-    let uv_ratio = (in_radius + aa_padding_u) / in_radius;
+    let world_in_radius = in_radius * min(scale.x, scale.y);
+    let uv_ratio = (world_in_radius + aa_padding_u) / world_in_radius;
 
     // Pad our position and determine the ratio by which to scale uv such that uvs ignore padding
     var padded_pos = local_pos * uv_ratio;
