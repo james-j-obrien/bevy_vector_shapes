@@ -28,13 +28,16 @@ pub fn update_canvases(
                     camera.is_active = true;
                 }
                 CanvasMode::Persistent => {
-                    if canvas.redraw {
+                    // Contents are lost while the camera is inactive so clear when it is reactivated
+                    if canvas.redraw || !camera.is_active {
                         camera.clear_color = canvas.clear_color;
                     } else {
                         camera.clear_color = ClearColorConfig::None;
                     }
+                    camera.is_active = true;
                 }
                 CanvasMode::OnDemand => {
+                    camera.clear_color = canvas.clear_color;
                     camera.is_active = canvas.redraw;
                 }
             }
