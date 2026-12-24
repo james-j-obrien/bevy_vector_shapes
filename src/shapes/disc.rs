@@ -19,9 +19,9 @@ pub struct DiscComponent {
 
     /// External radius of the disc
     pub radius: f32,
-    /// Starting angle for an arc
+    /// Starting angle for an arc in radians, measured clockwise from the positive y axis
     pub start_angle: f32,
-    /// Ending angle for an arc
+    /// Ending angle for an arc in radians, measured clockwise from the positive y axis
     pub end_angle: f32,
 }
 
@@ -199,6 +199,7 @@ impl ShapeData for DiscData {
 /// Extension trait for [`ShapePainter`] to enable it to draw disc type shapes.
 pub trait DiscPainter {
     fn circle(&mut self, radius: f32) -> &mut Self;
+    /// Angles are in radians, measured clockwise from the positive y axis.
     fn arc(&mut self, radius: f32, start_angle: f32, end_angle: f32) -> &mut Self;
 }
 
@@ -216,6 +217,7 @@ impl<'w, 's> DiscPainter for ShapePainter<'w, 's> {
 /// Extension trait for [`ShapeBundle`] to enable creation of bundles for disc type shapes.
 pub trait DiscBundle {
     fn circle(config: &ShapeConfig, radius: f32) -> Self;
+    /// Angles are in radians, measured clockwise from the positive y axis.
     fn arc(config: &ShapeConfig, radius: f32, start_angle: f32, end_angle: f32) -> Self;
 }
 
@@ -235,6 +237,7 @@ impl DiscBundle for ShapeBundle<DiscComponent> {
 /// Extension trait for [`ShapeSpawner`] to enable spawning of entities for disc type shapes.
 pub trait DiscSpawner<'w> {
     fn circle(&mut self, radius: f32) -> ShapeEntityCommands<'_, '_>;
+    /// Angles are in radians, measured clockwise from the positive y axis.
     fn arc(&mut self, radius: f32, start_angle: f32, end_angle: f32)
         -> ShapeEntityCommands<'_, '_>;
 }
